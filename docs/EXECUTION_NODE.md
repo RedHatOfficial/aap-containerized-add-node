@@ -5,7 +5,7 @@
 ### Controller Requirements
 - AAP 2.6+ containerized deployment running
 - SSH access to controller host
-- AAP installer bundle extracted (e.g., `ansible-automation-platform-containerized-setup-2.7-1`)
+- AAP installer bundle extracted (e.g., `ansible-automation-platform-containerized-setup-<AAP_VERSION>`)
 
 ### Execution Node Requirements (Minimal OS Install)
 
@@ -51,7 +51,7 @@ ansible_user=aapuser
 ```bash
 ansible-playbook -i inventory.yml \
   playbooks/add_node.yml \
-  -e aap_setup_dir=/path/to/ansible-automation-platform-containerized-setup-2.7-1 \
+  -e aap_setup_dir=/path/to/ansible-automation-platform-containerized-setup-<AAP_VERSION> \
   -e aap_add_node_hostname=exec1.example.com \
   -e aap_add_node_type=execution \
   -e aap_add_node_peers='["controller.example.com"]' \
@@ -68,12 +68,16 @@ ssh aapuser@controller.example.com "podman exec automation-controller-task awx-m
 # exec1.example.com capacity=NN node_type=execution version=X.X.X heartbeat="..."
 ```
 
-### Step 4: Test Job Execution
+### Step 4: Validate Job Execution Manually
 
-1. In AAP UI: Administration → Instance Groups → Create
-2. Add new execution node to instance group
-3. Run "Demo Job Template" targeting the instance group
-4. Verify job completes on new execution node
+1. In AAP UI, open **Administration → Instance Groups**.
+2. Add the new execution node to a customer-approved instance group.
+3. Select a customer-approved job template using the intended execution environment,
+   credentials, inventory, and project.
+4. Run the job and verify its result and execution-node placement.
+
+Do not assume `Demo Job Template` or any other sample content exists. Heartbeat and
+capacity confirm mesh registration, not successful execution of every customer job.
 
 ## Troubleshooting
 

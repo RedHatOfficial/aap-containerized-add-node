@@ -12,7 +12,7 @@ Two installation methods:
     # Install collection (from clone or extracted source tree)
     ansible-galaxy collection install -r requirements.yml
     ansible-galaxy collection install --force --no-deps .
-    export ANSIBLE_COLLECTIONS_PATH=./aap-setup-2.7-1/collections:${ANSIBLE_COLLECTIONS_PATH}
+    export ANSIBLE_COLLECTIONS_PATH=./aap-setup-<AAP_VERSION>/collections:${ANSIBLE_COLLECTIONS_PATH}
 
     # Run preflight checks
     ansible-playbook -i inventory.yml \
@@ -32,20 +32,24 @@ Two installation methods:
     ansible-playbook playbooks/generate_bundle.yml \
       -i inventory.yml \
       -e aap_setup_dir=/path/to/setup \
-      -e aap_add_node_target_hostname=exec1.example.com \
-      -e aap_add_node_receptor_peers='["controller.example.com"]'
+      -e _target_hostname=exec1.example.com \
+      -e _receptor_peers='["controller.example.com"]'
 
     # Transfer bundle to target, then on target:
     tar -xzf offline-bundle-exec1.example.com-*.tar.gz
     cd offline-bundle-exec1.example.com-*
-    sudo ansible-playbook -c local install.yml
+    ansible-playbook -c local install.yml
     ```
+
+    Run `install.yml` as the non-root AAP install user. Use `sudo` only for
+    one-time host preparation such as `loginctl enable-linger`.
 
 ## Documentation
 
 | Section | Content |
 |:--------|:--------|
 | [Installation](INSTALL.md) | Prerequisites and step-by-step guide |
+| [Overview](ADD_NODE_OVERVIEW.md) | Runtime model, phases, and security invariant |
 | [Pick Your Topology](QUICKSTART.md) | Online vs Offline decision tree |
 | [Offline Installation](OFFLINE.md) | Air-gapped bundle workflow |
 | [FAQ](FAQ.md) | Common questions |
@@ -71,7 +75,7 @@ Two installation methods:
 | Single EN (online) | PASS |
 | Single HN (online) | PASS |
 | HN + EN chain (online) | PASS |
-| Single EN (offline bundle) | PASS |
+| Single EN (offline bundle generation + install check-mode) | PASS |
 | Single HN (offline bundle) | PASS |
 | HN + EN chain (offline) | PASS |
 | TLS self-signed (default) | PASS |
@@ -122,5 +126,6 @@ Mesh Topologies:
 | Component | Version |
 |-----------|---------|
 | AAP Controller | 2.6-8 |
+| Containerized setup | 2.7-4 (single execution node) |
 | Execution Nodes | RHEL 9.x, RHEL 10.0 |
 | Topology | Direct, Multi-hop, Offline |

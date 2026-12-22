@@ -160,6 +160,8 @@ See [examples/inventory-proxyjump.yml](https://github.com/RedHatOfficial/aap-con
 ## Method 2: Offline Installation
 
 Control host generates a bundle, you transfer it manually, then run locally on target.
+Offline changes transport only; target runtime remains rootless Podman with user systemd,
+matching online execution nodes.
 
 ```
 Control Host ──SSH──► Controller
@@ -203,17 +205,19 @@ Transfer via approved secure channel (USB, SFTP, jump host, etc.).
 ### Step 3: Install on Target Node
 
 ```bash
-# On the execution node
+# On the execution node, as the non-root AAP install user
 tar -xzf offline-bundle-exec1.example.com-YYYY-MM-DD.tar.gz
 cd offline-bundle-exec1.example.com-YYYY-MM-DD
-sudo ansible-playbook -c local install.yml
+sudo loginctl enable-linger "$USER"
+ansible-playbook -c local install.yml
 ```
 
 ### Prerequisites for Target Node
 
 - RHEL 9 or 10 with valid subscription
-- `podman` installed
+- Rootless `podman` installed for the non-root AAP install user
 - `ansible-core` installed
+- User lingering enabled: `sudo loginctl enable-linger <install-user>`
 - Receptor image pre-pulled:
   ```bash
   podman pull registry.redhat.io/ansible-automation-platform-26/receptor-rhel9:latest
@@ -251,12 +255,13 @@ See [OFFLINE.md](OFFLINE.md) for complete documentation.
 
 ```bash
 # On execution node
-systemctl status receptor
-journalctl -u receptor -f
+systemctl --user status receptor
+journalctl --user -u receptor -f
 podman logs receptor
 ```
 
-Node should show green with `capacity=16` and recent heartbeat timestamp.
+Node should show green with recent heartbeat timestamp. Customer validates a representative
+job template manually; capacity/heartbeat alone do not prove every customer job works.
 
 ---
 
@@ -264,7 +269,7 @@ Node should show green with `capacity=16` and recent heartbeat timestamp.
 
 | Symptom | Check |
 |---------|-------|
-| No heartbeat | `systemctl status receptor`, `podman logs receptor` |
+| No heartbeat | `systemctl --user status receptor`, `podman logs receptor` |
 | Connection refused | Firewall allows 27199/TCP |
 | Certificate error | `routable_hostname` matches certificate SAN |
 | capacity=0 | Check receptor logs for permission errors |

@@ -8,7 +8,7 @@ redhat_official.aap_containerized_add_node/
 │   ├── add_node.yml          # Main: online node addition
 │   ├── generate_bundle.yml   # Offline bundle generation
 │   ├── preflight.yml         # Pre-flight validation
-│   └── validate_mesh.yml     # Post-install verification
+│   └── validate_mesh.yml     # Optional mesh diagnostics
 │
 ├── roles/
 │   ├── preflight/            # Validate prerequisites
@@ -32,7 +32,7 @@ redhat_official.aap_containerized_add_node/
 | `add_node.yml` | Add nodes via SSH | Online installation |
 | `generate_bundle.yml` | Create offline bundle | Air-gapped environments |
 | `preflight.yml` | Validate prerequisites | Before any installation |
-| `validate_mesh.yml` | Verify mesh health | After installation |
+| `validate_mesh.yml` | Optional mesh diagnostics | When explicitly requested |
 
 ## Key Roles
 

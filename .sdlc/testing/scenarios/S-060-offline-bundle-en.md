@@ -31,8 +31,8 @@ SETUP=/path/to/containerized-setup-2.x
 ansible-playbook playbooks/generate_bundle.yml \
   -i inventory.yml \
   -e aap_setup_dir="${SETUP}" \
-  -e aap_add_node_target_hostname=aap-exec1-rhel9 \
-  -e aap_add_node_receptor_peers='["carmaap1.lan"]'
+  -e _target_hostname=aap-exec1-rhel9 \
+  -e _receptor_peers='["carmaap1.lan"]'
 ```
 
 ### 2. Verify Bundle Created
@@ -79,15 +79,16 @@ podman --version
 ansible --version
 podman image exists registry.redhat.io/ansible-automation-platform/receptor-rhel9:latest
 
-# Install (requires root)
-sudo ansible-playbook -c local install.yml
+# Install as the non-root AAP install user
+ansible-playbook -c local install.yml
 ```
 
 ### 5. Verify on Target EN
 
 ```bash
-systemctl status receptor
-podman exec receptor receptorctl status
+systemctl --user status receptor
+podman exec receptor receptor --version
+podman logs receptor
 ```
 
 ### 6. Verify on Controller

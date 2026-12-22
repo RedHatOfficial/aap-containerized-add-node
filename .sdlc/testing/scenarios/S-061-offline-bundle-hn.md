@@ -31,9 +31,9 @@ SETUP=/path/to/containerized-setup-2.x
 ansible-playbook playbooks/generate_bundle.yml \
   -i inventory.yml \
   -e aap_setup_dir="${SETUP}" \
-  -e aap_add_node_target_hostname=aap-flex1-rhel9 \
+  -e _target_hostname=aap-flex1-rhel9 \
   -e aap_add_node_target_type=hop \
-  -e aap_add_node_receptor_peers='["carmaap1.lan"]'
+  -e _receptor_peers='["carmaap1.lan"]'
 ```
 
 ### 2. Verify Bundle
@@ -54,15 +54,16 @@ ssh ansible@aap-flex1-rhel9
 cd /tmp
 tar -xzf offline-bundle-aap-flex1-rhel9-*.tar.gz
 cd offline-bundle-aap-flex1-rhel9-*
-sudo ansible-playbook -c local install.yml
+ansible-playbook -c local install.yml
 ```
 
 ### 4. Verify
 
 ```bash
 # On target
-systemctl status receptor
-podman exec receptor receptorctl status
+systemctl --user status receptor
+podman exec receptor receptor --version
+podman logs receptor
 
 # On controller
 ssh ansible@carmaap1.lan \

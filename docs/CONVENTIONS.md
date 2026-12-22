@@ -89,6 +89,16 @@ Match installer paths:
 | `~/.config/systemd/user/` | User systemd units |
 | `~/.config/containers/` | Podman configuration |
 
+## Runtime Security Invariant
+
+All execution and hop node paths use rootless Podman and user systemd services.
+This applies equally to online SSH installation and offline bundle installation.
+Offline mode changes bundle transport and controller-side preparation only; it does not
+change container ownership, rootless named-volume storage, Podman API socket access, Receptor
+service ownership, or execution environment runtime semantics. Root is limited to host
+preparation tasks such as package, firewall, and one-time user-linger configuration. The
+offline install playbook runs as the non-root AAP install user and rejects root execution.
+
 ## Collection Structure
 
 ```
@@ -96,7 +106,7 @@ redhat_official.aap_containerized_add_node/
 ├── galaxy.yml
 ├── playbooks/
 │   ├── add_node.yml          # Main entry point
-│   └── validate_mesh.yml     # Post-install validation
+│   └── validate_mesh.yml     # Optional mesh diagnostics
 ├── roles/
 │   ├── discover_new_nodes/   # Find nodes not in controller
 │   ├── register_instance/    # awx-manage registration

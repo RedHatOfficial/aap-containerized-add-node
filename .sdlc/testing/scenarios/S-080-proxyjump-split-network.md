@@ -91,8 +91,8 @@ ansible-playbook playbooks/add_node.yml \
 ansible-playbook playbooks/generate_bundle.yml \
   -i inventory-proxyjump.yml \
   -e aap_setup_dir="${SETUP}" \
-  -e aap_add_node_target_hostname=exec1.example.com \
-  -e aap_add_node_receptor_peers='["controller.example.com"]'
+  -e _target_hostname=exec1.example.com \
+  -e _receptor_peers='["controller.example.com"]'
 ```
 
 **Step 2: Transfer via jumpbox**
@@ -115,7 +115,7 @@ ssh -J ansible@jumpbox.example.com ansible@exec1.example.com
 cd /tmp
 tar -xzf offline-bundle-exec1.example.com-*.tar.gz
 cd offline-bundle-exec1.example.com-*
-sudo ansible-playbook -c local install.yml
+ansible-playbook -c local install.yml
 ```
 
 ### Part C: Verify

@@ -15,7 +15,7 @@ Complete, copy-paste ready inventory files for every topology. All examples use 
 | [Fan-out behind Hop](#fan-out-behind-hop) | Multiple ENs at remote site |
 | [Multi-hop Chain](#multi-hop-chain) | DMZ traversal, deep segmentation |
 | [ProxyJump Bastion](#proxyjump-bastion) | SSH via jumpbox |
-| [Inbound Dial](#inbound-dial-controller-en) | EN cannot dial out (rare) |
+| [Inbound Dial](TOPOLOGY.md) | EN cannot dial out (rare) |
 | [HA Controllers](#ha-controllers) | Multi-controller redundancy |
 
 ---

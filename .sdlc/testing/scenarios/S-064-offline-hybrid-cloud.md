@@ -41,9 +41,9 @@ We'll use SSH only for bundle transfer and local execution.
 ansible-playbook playbooks/generate_bundle.yml \
   -i inventory.yml \
   -e aap_setup_dir="${SETUP}" \
-  -e aap_add_node_target_hostname=hop-onprem.example.com \
+  -e _target_hostname=hop-onprem.example.com \
   -e aap_add_node_target_type=hop \
-  -e aap_add_node_receptor_peers='["carmaap1.lan"]' \
+  -e _receptor_peers='["carmaap1.lan"]' \
   -e aap_add_node_bundle_include_images=true
 ```
 
@@ -55,9 +55,9 @@ Note: Using example hostname that differs from SSH hostname to simulate real sce
 ansible-playbook playbooks/generate_bundle.yml \
   -i inventory.yml \
   -e aap_setup_dir="${SETUP}" \
-  -e aap_add_node_target_hostname=exec-onprem.example.com \
+  -e _target_hostname=exec-onprem.example.com \
   -e aap_add_node_target_type=execution \
-  -e aap_add_node_receptor_peers='["hop-onprem.example.com"]' \
+  -e _receptor_peers='["hop-onprem.example.com"]' \
   -e aap_add_node_bundle_include_images=true
 ```
 
@@ -77,7 +77,7 @@ ssh ansible@aap-flex1-rhel9
 cd /tmp
 tar -xzf offline-bundle-hop-onprem*.tar.gz
 cd offline-bundle-hop-onprem*
-sudo ansible-playbook -c local install.yml
+ansible-playbook -c local install.yml
 ```
 
 ### 6. Install EN On-Prem
@@ -87,18 +87,15 @@ ssh ansible@aap-exec1-rhel9
 cd /tmp
 tar -xzf offline-bundle-exec-onprem*.tar.gz
 cd offline-bundle-exec-onprem*
-sudo ansible-playbook -c local install.yml
+ansible-playbook -c local install.yml
 ```
 
 ### 7. Verify Connectivity
 
 On EN:
 ```bash
-# Should reach HN
-podman exec receptor receptorctl ping hop-onprem.example.com
-
-# Should reach controller via HN
-podman exec receptor receptorctl ping carmaap1.lan
+# Confirm peer connections in receptor logs
+podman logs receptor | tail -80
 ```
 
 ### 8. Verify in Controller

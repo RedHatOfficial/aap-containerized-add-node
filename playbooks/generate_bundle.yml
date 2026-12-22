@@ -116,7 +116,9 @@
 
     - name: Parse receptor peers if string
       ansible.builtin.set_fact:
-        _parsed_peers: "{{ _receptor_peers if _receptor_peers is not string else (_receptor_peers | from_json) }}"
+        _parsed_peers: >-
+          {{ _receptor_peers if (_receptor_peers | type_debug) == 'list'
+             else _receptor_peers | from_json }}
 
     - name: Register peers
       ansible.builtin.command:
@@ -260,6 +262,19 @@
         dest: "{{ _bundle_work_dir }}/receptor/receptor.conf"
         mode: '0640'
 
+    - name: Resolve receptor image reference
+      ansible.builtin.set_fact:
+        _receptor_image: >-
+          {{
+            aap_add_node_receptor_image
+            | default(
+              'registry.redhat.io/' ~
+              hostvars['aap_add_node_control'].aap_add_node_default_registry_ns_aap ~
+              '/' ~
+              hostvars['aap_add_node_control'].aap_add_node_default_receptor_image
+            )
+          }}
+
     - name: Generate install playbook
       ansible.builtin.template:
         src: "{{ playbook_dir }}/../roles/generate_bundle/templates/install.yml.j2"
@@ -379,7 +394,7 @@
           Bundle:   {{ _bundle_final_dir }}/{{ _bundle_name }}.tar.gz
           Target:   {{ _target_hostname }}
           Type:     {{ _target_type | default('execution') }}
-          Peers:    {{ _receptor_peers | join(', ') }}
+          Peers:    {{ _parsed_peers | join(', ') }}
 
           NEXT STEPS:
           1. Transfer bundle to target node via secure channel

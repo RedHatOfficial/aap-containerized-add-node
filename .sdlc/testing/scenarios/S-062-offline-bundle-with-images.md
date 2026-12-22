@@ -37,8 +37,8 @@ podman image exists registry.redhat.io/ansible-automation-platform/receptor-rhel
 ansible-playbook playbooks/generate_bundle.yml \
   -i inventory.yml \
   -e aap_setup_dir="${SETUP}" \
-  -e aap_add_node_target_hostname=aap-exec1-rhel9 \
-  -e aap_add_node_receptor_peers='["carmaap1.lan"]' \
+  -e _target_hostname=aap-exec1-rhel9 \
+  -e _receptor_peers='["carmaap1.lan"]' \
   -e aap_add_node_bundle_include_images=true
 ```
 
@@ -76,13 +76,26 @@ tar -xzf offline-bundle-aap-exec1-rhel9-*.tar.gz
 cd offline-bundle-aap-exec1-rhel9-*
 
 # Install - should load image from bundle
-sudo ansible-playbook -c local install.yml
+ansible-playbook -c local install.yml
 ```
+
+The install playbook must load `images/receptor.tar.gz` directly. Re-running the
+playbook must reuse existing rootless Podman volumes without failing.
 
 ### 6. Verify Image Loaded
 
 ```bash
 podman image exists registry.redhat.io/ansible-automation-platform/receptor-rhel9:latest && echo "PASS" || echo "FAIL"
+```
+
+### 7. Verify Rootless Runner Path
+
+```bash
+# The container home must match the target install user's home. AAP may pass
+# ansible-runner private_data_dir values below this path.
+systemctl --user cat receptor | grep -E 'HOME=|receptor_home|/home/'
+podman exec receptor sh -c 'test -w "$HOME"'
+podman exec receptor sh -c 'test -d "$HOME/aap/controller/data/job_execution" && test -w "$HOME/aap/controller/data/job_execution"'
 ```
 
 ## Pass Criteria
@@ -91,6 +104,11 @@ podman image exists registry.redhat.io/ansible-automation-platform/receptor-rhel
 - [ ] Bundle contains `images/receptor.tar.gz`
 - [ ] Target has no pre-existing receptor image
 - [ ] Install playbook loads image from bundle
+- [ ] Generated install playbook references `images/receptor.tar.gz`
+- [ ] Re-running install succeeds when receptor volumes already exist
+- [ ] Container `HOME` and receptor home volume match `ansible_user_dir`
+- [ ] Container user can write the AAP `ansible-runner` private-data path
+- [ ] Job execution directory is bind-mounted at the same absolute host/container path
 - [ ] receptor service starts successfully
 - [ ] Instance registered and healthy
 

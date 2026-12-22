@@ -71,8 +71,12 @@ Skip preflight: `-e aap_add_node_preflight_enabled=false`
 ### Target Execution Node
 
 - RHEL 9 or 10 with valid subscription
-- `podman` installed
+- Rootless `podman` installed and configured for target install user
+- Rootless Podman API socket available to user systemd (`podman.socket`)
 - `ansible-core` installed (to run the install playbook)
+- Non-root AAP install user available on target
+- User lingering enabled: `sudo loginctl enable-linger <install-user>`
+- TCP `27199` allowed by host firewall before install
 - Receptor container image available:
   - Pre-pulled: `podman pull registry.redhat.io/ansible-automation-platform-26/receptor-rhel9:latest`
   - Or included in bundle with `aap_add_node_bundle_include_images=true`
@@ -92,7 +96,8 @@ ansible-playbook playbooks/generate_bundle.yml \
   -i inventory.yml \
   -e aap_setup_dir=/path/to/ansible-automation-platform-containerized-setup-2.x \
   -e _target_hostname=exec1.example.com \
-  -e _receptor_peers='["controller.example.com"]'
+  -e _receptor_peers='["controller.example.com"]' \
+  -e receptor_image_override=registry.redhat.io/ansible-automation-platform-27/receptor-rhel9:latest
 ```
 
 ### Variables
@@ -137,8 +142,11 @@ cd offline-bundle-exec1.example.com-2026-08-11
 cat README.md
 cat vars.yml
 
-# Run install (requires root or sudo)
-sudo ansible-playbook -c local install.yml
+# Enable user services across logout/reboot (one-time host setup)
+sudo loginctl enable-linger "$USER"
+
+# Run install as the non-root AAP install user
+ansible-playbook -c local install.yml
 ```
 
 ## Step 4: Verify
@@ -147,15 +155,38 @@ Wait 1-2 minutes for heartbeat, then verify:
 
 ```bash
 # On the execution node
-systemctl status receptor
-journalctl -u receptor -f
+systemctl --user status receptor
+journalctl --user -u receptor -f
 podman logs receptor
 
 # On the controller
 podman exec automation-controller-task awx-manage list_instances
 ```
 
-Look for green output with `capacity=16` and recent heartbeat timestamp.
+Look for green output with recent heartbeat timestamp. Capacity indicates controller
+registration, not successful execution of every customer job.
+
+### Manual job validation
+
+Customer validates execution with a representative job template after mesh registration:
+
+1. Select an existing customer-approved job template.
+2. Select an instance group containing the new execution node.
+3. Run the job using the customer's execution environment, credentials, and inventory.
+4. Confirm expected output and inspect job/Receptor logs if it fails.
+
+This remains manual. The collection cannot assume `Demo Template`, execution environment,
+credentials, inventory, or project content exists in customer deployments.
+
+The offline bundle contains the Receptor image only. It does not contain customer execution
+environment images such as `ee-supported-rhel9`. Before running a job, the target must have
+the selected execution environment loaded into the same rootless Podman store used by the
+install user, or have registry access and rootless registry credentials.
+
+The install also creates and bind-mounts the target user's
+`ansible_user_dir/aap/controller/data/job_execution` directory. This path must remain
+available to both the Receptor container and rootless Podman because AAP passes job data and
+execution-environment bind mounts using that absolute path.
 
 Check Controller UI: **Administration → Topology** — node should appear with "Ready" status.
 
@@ -195,6 +226,8 @@ ansible-playbook playbooks/generate_bundle.yml \
 This increases bundle size from ~50KB to ~500MB but includes the receptor container image.
 
 On the target node, the install playbook will automatically load the image from the bundle.
+Execution environment images remain a customer-managed prerequisite and are not loaded by
+this playbook.
 
 ## Hybrid Cloud Example
 
@@ -276,8 +309,8 @@ Better for strict network separation:
    ansible-playbook playbooks/generate_bundle.yml \
      -i inventory.yml \
      -e aap_setup_dir=/path/to/setup \
-     -e aap_add_node_target_hostname=exec1.networkB.com \
-     -e aap_add_node_receptor_peers='["controller.networkA.com"]'
+     -e _target_hostname=exec1.networkB.com \
+     -e _receptor_peers='["controller.networkA.com"]'
    ```
 
 2. **Transfer bundle** through approved channel to EN
@@ -285,7 +318,7 @@ Better for strict network separation:
 3. **Install locally** on EN (no SSH needed):
    ```bash
    tar -xzf offline-bundle-*.tar.gz && cd offline-bundle-*
-   sudo ansible-playbook -c local install.yml
+   ansible-playbook -c local install.yml
    ```
 
 **Note:** Receptor mesh connectivity (TCP 27199) must still work between EN and controller at runtime.
@@ -328,16 +361,34 @@ podman logs automation-controller-task 2>&1 | grep -i "exec1"
 ```
 
 Common causes:
-- **PermissionError on /.ansible_runner_uuid** — Container HOME not set correctly
+- **PermissionError under the install user's home** — use a bundle generated from current
+  templates. Offline install must run rootless as the AAP install user. The generated user
+  service mounts the rootless receptor home volume at that user's `ansible_user_dir`, sets
+  `HOME` to the same path, and validates writability. This preserves AAP's
+  `ansible-runner` private data directory paths.
+- **Rootful Podman detected** — stop; do not run offline `install.yml` with `sudo`.
+  Enable lingering with `sudo loginctl enable-linger <install-user>`, then rerun the
+  playbook as that non-root user.
+- **Execution environment launch fails** — verify `systemctl --user status podman.socket`.
+  Offline Receptor needs rootless Podman socket access to launch execution environments. Also
+  verify the selected EE exists in `podman images` as the install user. If the node is offline,
+  transfer an architecture-compatible image archive and run `podman load` as that same user.
+- **Registry authentication failed** — the target is trying to pull an EE that is not cached.
+  Run `podman login registry.redhat.io` as the install user before an online pull, or load the
+  EE image archive on the offline target. Rootful login/image storage is not visible to the
+  rootless receptor service.
+- **Wrong receptor image** — `receptor_image_override` must be supplied while generating
+  the bundle so it is retained in `vars.yml`; supplying it only to a later install run
+  remains supported.
 - **Unknown instance** — Instance deprovisioned after bundle generation
 
 ### No heartbeat after installation
 
 ```bash
 # Check receptor is running
-systemctl status receptor
+systemctl --user status receptor
 podman logs receptor
-journalctl -u receptor -f
+journalctl --user -u receptor -f
 
 # Check mesh routing tables in logs (should show peers)
 podman logs receptor 2>&1 | grep -i "routing table"

@@ -69,7 +69,6 @@
       receptor_image: {{ _receptor_image | default('NOT_INCLUDED') }}
 
       # To load images on target node:
-      # gunzip images/receptor.tar.gz
-      # podman load -i images/receptor.tar
+      # podman load -i images/receptor.tar.gz
     dest: "{{ _bundle_work_dir }}/images/README.txt"
     mode: '0644'

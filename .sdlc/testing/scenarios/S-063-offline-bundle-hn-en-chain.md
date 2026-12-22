@@ -32,9 +32,9 @@ Controller ◄── HN ◄── EN
 ansible-playbook playbooks/generate_bundle.yml \
   -i inventory.yml \
   -e aap_setup_dir="${SETUP}" \
-  -e aap_add_node_target_hostname=aap-flex1-rhel9 \
+  -e _target_hostname=aap-flex1-rhel9 \
   -e aap_add_node_target_type=hop \
-  -e aap_add_node_receptor_peers='["carmaap1.lan"]'
+  -e _receptor_peers='["carmaap1.lan"]'
 ```
 
 ### 2. Generate EN Bundle (peers to HN, not controller)
@@ -43,9 +43,9 @@ ansible-playbook playbooks/generate_bundle.yml \
 ansible-playbook playbooks/generate_bundle.yml \
   -i inventory.yml \
   -e aap_setup_dir="${SETUP}" \
-  -e aap_add_node_target_hostname=aap-exec1-rhel9 \
+  -e _target_hostname=aap-exec1-rhel9 \
   -e aap_add_node_target_type=execution \
-  -e aap_add_node_receptor_peers='["aap-flex1-rhel9"]'
+  -e _receptor_peers='["aap-flex1-rhel9"]'
 ```
 
 ### 3. Transfer Both Bundles
@@ -62,13 +62,14 @@ ssh ansible@aap-flex1-rhel9
 cd /tmp
 tar -xzf offline-bundle-aap-flex1-rhel9-*.tar.gz
 cd offline-bundle-aap-flex1-rhel9-*
-sudo ansible-playbook -c local install.yml
+ansible-playbook -c local install.yml
 ```
 
 Verify HN:
 ```bash
-systemctl status receptor
-podman exec receptor receptorctl status
+systemctl --user status receptor
+podman exec receptor receptor --version
+podman logs receptor
 ```
 
 ### 5. Install EN (after HN is up)
@@ -78,15 +79,14 @@ ssh ansible@aap-exec1-rhel9
 cd /tmp
 tar -xzf offline-bundle-aap-exec1-rhel9-*.tar.gz
 cd offline-bundle-aap-exec1-rhel9-*
-sudo ansible-playbook -c local install.yml
+ansible-playbook -c local install.yml
 ```
 
 ### 6. Verify Chain
 
 On EN:
 ```bash
-podman exec receptor receptorctl ping aap-flex1-rhel9
-podman exec receptor receptorctl ping carmaap1.lan
+podman logs receptor | tail -80
 ```
 
 On controller:
