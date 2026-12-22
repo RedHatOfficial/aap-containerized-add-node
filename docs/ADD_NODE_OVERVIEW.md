@@ -76,7 +76,7 @@ heartbeat appears
 | Existing healthy node | Skipped when heartbeat is present |
 | Provisioned but incomplete node | Eligible for retry |
 | Failed run | No automatic deprovisioning |
-| AIO `local-only` receptor | Controller receptor restart may occur while enabling `tcp-listener`; disruption duration depends on service restart |
+| AIO `local-only` receptor | Controller receptor restart may occur; documented 5–10 second disruption |
 | Outbound topology | Preferred; execution node dials controller on TCP `27199` |
 | Full AAP installer | Not rerun |
 | Gateway OAuth registration | Not used |
