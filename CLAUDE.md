@@ -62,6 +62,8 @@ Full workflow: `.agents/skills/workflow/SKILL.md`
 - **Follow ADRs** — no deviation without a new ADR
 - **ansible-lint must pass** — run before committing
 - **Non-root execution** — collection rejects root user
+- **Offline install runtime** — generated `install.yml` runs as target non-root AAP user with
+  rootless Podman and user systemd; root is limited to host preparation, firewall, and linger
 - **Installer inventory format** — match `ansible.containerized_installer`
 - **receptor_peers is a list** — never a bare string
 - **Outbound dial default** — inbound dial requires explicit opt-in

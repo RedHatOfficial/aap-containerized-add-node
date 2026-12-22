@@ -223,9 +223,17 @@
         DBUS_SESSION_BUS_ADDRESS: "unix:path={{ '{{' }} receptor_runtime_dir {{ '}}' }}/bus"
       changed_when: false
 
-    - name: Enable and start rootless receptor service
+    - name: Enable rootless receptor service
       ansible.builtin.command:
-        cmd: systemctl --user enable --now receptor.service
+        cmd: systemctl --user enable receptor.service
+      environment:
+        XDG_RUNTIME_DIR: "{{ '{{' }} receptor_runtime_dir {{ '}}' }}"
+        DBUS_SESSION_BUS_ADDRESS: "unix:path={{ '{{' }} receptor_runtime_dir {{ '}}' }}/bus"
+      changed_when: false
+
+    - name: Restart rootless receptor service
+      ansible.builtin.command:
+        cmd: systemctl --user restart receptor.service
       environment:
         XDG_RUNTIME_DIR: "{{ '{{' }} receptor_runtime_dir {{ '}}' }}"
         DBUS_SESSION_BUS_ADDRESS: "unix:path={{ '{{' }} receptor_runtime_dir {{ '}}' }}/bus"

@@ -43,6 +43,15 @@ See `meta/argument_specs.yml`.
 - `fetch_mesh_material` (or equivalent mesh CA paths on disk).
 - `assert_controller_container` (included from `pre_register.yml`).
 
+## Offline install runtime
+
+- Run generated `install.yml` as target non-root AAP install user; do not use `sudo`.
+- Runtime uses rootless Podman and user systemd. Enable linger with `sudo loginctl
+  enable-linger <install-user>` during host preparation.
+- Root is limited to host preparation, firewall configuration, and enabling linger.
+- Runtime paths and volumes belong to install user. `vars.yml` records resolved
+  `receptor_image`; use `receptor_image_override` only for an intentional compatible override.
+
 ## Example Playbook
 
 Prefer the collection playbook, which sets mesh paths and validates inputs:

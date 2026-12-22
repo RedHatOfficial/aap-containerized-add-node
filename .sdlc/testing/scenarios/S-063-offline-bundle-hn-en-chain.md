@@ -86,8 +86,10 @@ ansible-playbook -c local install.yml
 
 On EN:
 ```bash
-podman logs receptor | tail -80
+podman logs receptor 2>&1 | grep -i "routing table"
 ```
+
+Expected: output includes a routing-table entry for the configured hop node peer.
 
 On controller:
 ```bash

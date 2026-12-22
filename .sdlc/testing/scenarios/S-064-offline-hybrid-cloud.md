@@ -95,8 +95,10 @@ ansible-playbook -c local install.yml
 On EN:
 ```bash
 # Confirm peer connections in receptor logs
-podman logs receptor | tail -80
+podman logs receptor 2>&1 | grep -i "routing table"
 ```
+
+Expected: output includes a routing-table entry for the configured mesh peer.
 
 ### 8. Verify in Controller
 

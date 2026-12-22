@@ -176,7 +176,9 @@
       ansible.builtin.set_fact:
         _receptor_port: "{{ _receptor_port | default(27199) }}"
         _target_type: "{{ _target_type | default('execution') }}"
-        _parsed_peers: "{{ _receptor_peers if _receptor_peers is not string else (_receptor_peers | from_json) }}"
+        _parsed_peers: >-
+          {{ _receptor_peers if (_receptor_peers | type_debug) == 'list'
+             else _receptor_peers | from_json }}
 
     - name: Set bundle paths
       ansible.builtin.set_fact:

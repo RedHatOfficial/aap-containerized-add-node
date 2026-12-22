@@ -96,9 +96,11 @@ ansible-playbook playbooks/generate_bundle.yml \
   -i inventory.yml \
   -e aap_setup_dir=/path/to/ansible-automation-platform-containerized-setup-2.x \
   -e _target_hostname=exec1.example.com \
-  -e _receptor_peers='["controller.example.com"]' \
-  -e receptor_image_override=registry.redhat.io/ansible-automation-platform-27/receptor-rhel9:latest
+  -e _receptor_peers='["controller.example.com"]'
 ```
+
+The generator records the resolved Receptor image in `vars.yml`. Set
+`receptor_image_override=...` only when intentionally selecting a different compatible image.
 
 ### Variables
 
@@ -377,9 +379,9 @@ Common causes:
   Run `podman login registry.redhat.io` as the install user before an online pull, or load the
   EE image archive on the offline target. Rootful login/image storage is not visible to the
   rootless receptor service.
-- **Wrong receptor image** — `receptor_image_override` must be supplied while generating
-  the bundle so it is retained in `vars.yml`; supplying it only to a later install run
-  remains supported.
+- **Wrong receptor image** — inspect `receptor_image` in `vars.yml`; the generator records
+  the resolved image automatically. Use `receptor_image_override=...` at install time only
+  when intentionally selecting a different compatible image.
 - **Unknown instance** — Instance deprovisioned after bundle generation
 
 ### No heartbeat after installation
