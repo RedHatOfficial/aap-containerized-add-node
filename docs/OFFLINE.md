@@ -75,7 +75,9 @@ Skip preflight: `-e aap_add_node_preflight_enabled=false`
 - `podman-remote` installed for the target install user
 - Rootless Podman API socket available to user systemd (`podman.socket`)
 - `ansible-core` installed (to run the install playbook)
-- Non-root AAP install user available on target
+- Non-root AAP install user available on target. Until arbitrary users are validated
+  ([#113](https://github.com/RedHatOfficial/aap-containerized-add-node/issues/113)), use the
+  **same username as the controller's install user** (see [S-090](../.sdlc/testing/scenarios/S-090-nonroot-user-matrix.md))
 - User lingering enabled: `sudo loginctl enable-linger <install-user>`
 - TCP `27199` allowed by host firewall before install
 - Receptor container image available:
@@ -189,7 +191,9 @@ install user, or have registry access and rootless registry credentials.
 The install also creates and bind-mounts the target user's
 `ansible_user_dir/aap/controller/data/job_execution` directory. This path must remain
 available to both the Receptor container and rootless Podman because AAP passes job data and
-execution-environment bind mounts using that absolute path.
+execution-environment bind mounts using that absolute path. If the controller's install user
+has a different home than the node's install user, jobs have failed with
+`PermissionError: /home/<controller-user>` (tracked in #113).
 
 Check Controller UI: **Administration → Topology** — node should appear with "Ready" status.
 

@@ -306,30 +306,30 @@ en-01.example.com ansible_host=10.0.0.5 receptor_type=execution \
 
 These are edits **inside** `ansible.containerized_installer` at implementation time — not in this repo.
 
-1. **Split registration from full controller init**  
+1. **Split registration from full controller init**
    Extract EN/HN `awx-manage` steps from `automationcontroller/tasks/init.yml` into a shared
    include used by both `install` and `add_execution_nodes`. **Exclude** migrate, preload, and
    inventory-diff **deprovision** from the growth path.
 
-2. **Peer policy for zero-downtime growth**  
+2. **Peer policy for zero-downtime growth**
    Prefer requiring `receptor_peers` on new nodes (outbound dial). Avoid the growth path that
    auto-adds new ENs to controller peer lists in `receptor/tasks/facts.yml`—that rewrites and
    restarts controller receptor. Document outbound dial as the supported additive topology.
 
-3. **Host limiting**  
+3. **Host limiting**
    Never apply `common` / `receptor` to gateway, hub, EDA, redis, or existing controllers
    (except optional AIO listener helper).
 
-4. **Idempotency**  
+4. **Idempotency**
    Same rule as this collection's `discover_new_nodes` (see § Discovery and idempotency):
    heartbeat ⇒ skip; registered but no heartbeat ⇒ re-run join; `provision_instance` remains idempotent.
 
-5. **Documentation in setup tree**  
+5. **Documentation in setup tree**
    - Inventory examples (EN→controller, EN→hop→controller)
    - Disk sizing for EE image load on new nodes (lab: ~9 GB roots failed on `ee-supported`; ≥32–64 GB recommended)
    - Expect a short settle time before instances show green heartbeats / capacity
 
-6. **Prefer on-node TLS if redundant**  
+6. **Prefer on-node TLS if redundant**
    Collection mints on the ansible control host; evaluate whether installer `receptor` role can
    sign on-node during growth and drop control-host mint if equivalent.
 
@@ -379,6 +379,7 @@ topology matches `receptor_peers`; post-join full `install` still succeeds (inve
 | OI-003 | Control-host mint vs on-node TLS | Decide if growth can drop `mint_certs.yml` |
 | OI-004 | `generate_bundle` / mesh job test | Explicitly out of additive playbook; separate workflows |
 | OI-005 | Installer lab validation | No installer-matrix results logged yet — run after upstream lands |
+| OI-006 | Non-root user matrix (#113) | Online/offline with `aap` vs another user untested; offline derives paths from `ansible_user_dir` and has failed jobs when node user differs from controller user. See S-090 |
 
 ---
 
@@ -425,4 +426,4 @@ installer should own it.
 
 ---
 
-**Plan revision:** 2026-12-22 — Documented rootless Podman invariant for offline bundle runtime.
+**Plan revision:** 2026-12-23 — Added OI-006 and scenario S-090 for the non-root user matrix (#113).
