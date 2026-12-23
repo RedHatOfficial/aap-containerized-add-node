@@ -38,6 +38,18 @@ argument_specs:
         description: TLS key size when minting certificates for the bundle.
         type: int
         default: 4096
+      aap_add_node_receptor_image:
+        description: Fully qualified Receptor image reference.
+        type: str
+        default: ''
+      aap_add_node_default_registry_ns_aap:
+        description: Default AAP registry namespace used when no image override is supplied.
+        type: str
+        default: ansible-automation-platform-26
+      aap_add_node_default_receptor_image:
+        description: Default Receptor image name used when no image override is supplied.
+        type: str
+        default: receptor-rhel9:latest
       aap_add_node_controller_container:
         description: Podman name of the controller task container for bundle pre-registration.
         type: str

@@ -268,13 +268,13 @@
       ansible.builtin.set_fact:
         _receptor_image: >-
           {{
-            aap_add_node_receptor_image
-            | default(
-              'registry.redhat.io/' ~
-              hostvars['aap_add_node_control'].aap_add_node_default_registry_ns_aap ~
-              '/' ~
-              hostvars['aap_add_node_control'].aap_add_node_default_receptor_image
-            )
+            aap_add_node_receptor_image | default('', true)
+            or 'registry.redhat.io/' ~
+            (hostvars['aap_add_node_control'].aap_add_node_default_registry_ns_aap
+             | default('ansible-automation-platform-26', true)) ~
+            '/' ~
+            (hostvars['aap_add_node_control'].aap_add_node_default_receptor_image
+             | default('receptor-rhel9:latest', true))
           }}
 
     - name: Generate install playbook
@@ -308,13 +308,13 @@
           ansible.builtin.set_fact:
             _receptor_image: >-
               {{
-                aap_add_node_receptor_image
-                | default(
-                  'registry.redhat.io/' ~
-                  hostvars['aap_add_node_control'].aap_add_node_default_registry_ns_aap ~
-                  '/' ~
-                  hostvars['aap_add_node_control'].aap_add_node_default_receptor_image
-                )
+                aap_add_node_receptor_image | default('', true)
+                or 'registry.redhat.io/' ~
+                (hostvars['aap_add_node_control'].aap_add_node_default_registry_ns_aap
+                 | default('ansible-automation-platform-26', true)) ~
+                '/' ~
+                (hostvars['aap_add_node_control'].aap_add_node_default_receptor_image
+                 | default('receptor-rhel9:latest', true))
               }}
 
         - name: Show receptor image to bundle

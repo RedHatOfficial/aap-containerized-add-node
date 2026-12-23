@@ -64,6 +64,13 @@
       changed_when: false
       failed_when: _podman_rootless.rc != 0 or (_podman_rootless.stdout | trim) != 'true'
 
+    - name: Verify podman-remote is installed
+      ansible.builtin.command:
+        cmd: podman-remote --version
+      register: _podman_remote
+      changed_when: false
+      failed_when: _podman_remote.rc != 0
+
     - name: Create rootless receptor directories
       ansible.builtin.file:
         path: "{{ '{{' }} item {{ '}}' }}"

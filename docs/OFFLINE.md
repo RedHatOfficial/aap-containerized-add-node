@@ -72,6 +72,7 @@ Skip preflight: `-e aap_add_node_preflight_enabled=false`
 
 - RHEL 9 or 10 with valid subscription
 - Rootless `podman` installed and configured for target install user
+- `podman-remote` installed for the target install user
 - Rootless Podman API socket available to user systemd (`podman.socket`)
 - `ansible-core` installed (to run the install playbook)
 - Non-root AAP install user available on target

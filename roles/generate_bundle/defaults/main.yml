@@ -13,3 +13,8 @@ aap_add_node_receptor_port: 27199
 
 # TLS key size
 aap_add_node_tls_bits: 4096
+
+# Receptor image defaults
+aap_add_node_receptor_image: ''
+aap_add_node_default_registry_ns_aap: ansible-automation-platform-26
+aap_add_node_default_receptor_image: receptor-rhel9:latest

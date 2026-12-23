@@ -9,15 +9,17 @@
 Before running the install playbook:
 
 1. **RHEL subscription** - System must be registered and subscribed
-2. **Non-root install user** - Run bundle install as the AAP install user
+2. **Dedicated non-root install user** - Create or select the user before installation.
+   Use this same user for rootless Podman, user lingering, bundle extraction, and install.
 3. **Rootless Podman** - Container runtime installed for that user
-4. **Rootless Podman API socket** - The install playbook enables `podman.socket`
-5. **User lingering** - Enable with `sudo loginctl enable-linger "$USER"`
-6. **ansible-core** - Required to run the install playbook
-7. **receptor image** - Either:
+4. **`podman-remote`** - Remote Podman client installed for that user
+5. **Rootless Podman API socket** - The install playbook enables `podman.socket`
+6. **User lingering** - Enable with `sudo loginctl enable-linger "$USER"`
+7. **ansible-core** - Required to run the install playbook
+8. **receptor image** - Either:
    - Pre-pulled from registry using image recorded in `vars.yml`
    - Or included in bundle (images/ directory)
-8. **Execution environment image** - Customer must preload the selected EE image in the
+9. **Execution environment image** - Customer must preload the selected EE image in the
    same rootless Podman store, or provide registry access and rootless registry credentials.
    The bundle includes the receptor image only.
 
