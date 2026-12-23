@@ -110,7 +110,7 @@ For inbound dial (controller initiates to EN), see the Topology Guide in the col
 |-------------|---------|
 | Operating System | RHEL 9.x or RHEL 10.x |
 | Subscription | Active RHEL subscription with repos enabled |
-| User Account | Non-root user with sudo/become access |
+| User Account | Non-root AAP install user; sudo/become is used only for host preparation |
 | SSH Access | Key-based authentication from installer host |
 | Network | Outbound TCP 27199 to controller(s) |
 | DNS | Hostname resolution for controller |
@@ -411,17 +411,13 @@ Expected output:
 4. Navigate to **Administration → Instance Groups**
 5. Verify custom Instance Groups exist with correct nodes
 
-### Run Validation Playbook
+### Validate Job Execution Manually
 
-```bash
-ansible-playbook -i add_nodes.ini \
-  playbooks/validate_mesh.yml
-```
-
-This playbook:
-- Launches Demo Job Template on each custom Instance Group
-- Verifies jobs execute on the correct execution nodes
-- Reports pass/fail for each node
+Do not assume `Demo Template`, project, inventory, credentials, or instance
+groups exist. Select a customer-approved job template, target an instance group
+containing the new node, run it with the customer's execution environment and
+credentials, and inspect the result. Heartbeat and capacity checks do not prove
+every customer job works.
 
 ---
 

@@ -1,0 +1,4 @@
+---
+minor_changes:
+  - Align offline execution-node bundles with rootless Podman paths, volumes, and service management.
+  - Validate `podman-remote` and document dedicated non-root user preparation for offline installs.

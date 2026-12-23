@@ -23,6 +23,9 @@ receptor_ca_cert: receptor/tls/ca/mesh-CA.crt
 receptor_work_public_key: receptor/work_public_key.pem
 {% endif %}
 
-# Systemd service
+# Rootless user systemd service
 receptor_service_name: receptor
-receptor_service_user: {{ ansible_user_id | default('aap') }}
+receptor_image: '{{ (_receptor_image | default(receptor_image_override | default("registry.redhat.io/ansible-automation-platform-26/receptor-rhel9:latest"))) | replace("'", "''") }}'
+{% if receptor_image_override is defined %}
+receptor_image_override: '{{ receptor_image_override | replace("'", "''") }}'
+{% endif %}

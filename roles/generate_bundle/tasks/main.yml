@@ -25,6 +25,12 @@
         aap_add_node_target_hostname: FQDN of target execution node
         aap_add_node_receptor_peers: List of peer hostnames to connect to
 
+- name: Normalize receptor peers
+  ansible.builtin.set_fact:
+    _parsed_peers: >-
+      {{ aap_add_node_receptor_peers if aap_add_node_receptor_peers is not string
+         else aap_add_node_receptor_peers | from_json }}
+
 - name: Set bundle paths
   ansible.builtin.set_fact:
     _bundle_name: "offline-bundle-{{ aap_add_node_target_hostname }}-{{ ansible_date_time.date }}"
@@ -57,6 +63,17 @@
     src: receptor.conf.j2
     dest: "{{ _bundle_work_dir }}/receptor/receptor.conf"
     mode: '0640'
+
+- name: Resolve receptor image reference
+  ansible.builtin.set_fact:
+    _receptor_image: >-
+      {{
+        aap_add_node_receptor_image | default('', true)
+        or 'registry.redhat.io/' ~
+        (aap_add_node_default_registry_ns_aap | default('ansible-automation-platform-26', true)) ~
+        '/' ~
+        (aap_add_node_default_receptor_image | default('receptor-rhel9:latest', true))
+      }}
 
 - name: Generate install playbook
   ansible.builtin.template:
@@ -99,7 +116,7 @@
       Bundle:   {{ _bundle_final_dir }}/{{ _bundle_name }}.{{ aap_add_node_bundle_format }}
       Target:   {{ aap_add_node_target_hostname }}
       Type:     {{ aap_add_node_target_type | default('execution') }}
-      Peers:    {{ aap_add_node_receptor_peers | join(', ') }}
+      Peers:    {{ _parsed_peers | join(', ') }}
 
       NEXT STEPS:
       1. Transfer bundle to target node via secure channel

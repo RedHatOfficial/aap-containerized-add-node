@@ -46,6 +46,7 @@ markdown_extensions:
 
 nav:
   - Home: index.md
+  - Overview: ADD_NODE_OVERVIEW.md
   - Installation:
       - Getting Started: GETTING_STARTED.md
       - Quick Reference: INSTALL.md

@@ -80,7 +80,7 @@ Can control host SSH to both controller AND new node?
 |----------|------------|----------|
 | Standard | Control host → controller ✓, control host → new node ✓ | This guide (outbound dial) |
 | Air-gapped EN | Control host → controller ✓, control host → new node ✗ | [OFFLINE.md](OFFLINE.md) — generate bundle, transfer manually |
-| No outbound | New node cannot dial out (strict egress policy) | Inbound dial — see [TOPOLOGY.md](TOPOLOGY.md#inbound-dial) |
+| No outbound | New node cannot dial out (strict egress policy) | Inbound dial — see [TOPOLOGY.md](TOPOLOGY.md) |
 | Hybrid cloud | Controller in cloud, nodes on-prem | Outbound dial from on-prem to cloud (standard) |
 
 **Proceeding with standard workflow?** Continue below.

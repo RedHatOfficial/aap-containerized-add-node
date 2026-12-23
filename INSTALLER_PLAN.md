@@ -32,6 +32,7 @@ plan — those change per release train.
 | New lab scenario or pass criteria | § Validation |
 | Resolved open item or new known gap | § Open items |
 | Collection feature intentionally **not** ported | § Out of scope for installer |
+| Offline bundle install/runtime changes | § Offline bundle runtime |
 
 ### Update procedure
 
@@ -73,6 +74,13 @@ flowchart LR
   AddPB --> Common --> Rx --> Reg
   Reg --> Join
 ```
+
+## Offline bundle runtime
+
+Offline bundles use the same rootless Podman model as online execution-node joins. Generated
+`install.yml` runs as target non-root AAP install user with user systemd and user-owned runtime
+paths and volumes. Root is limited to host preparation, firewall configuration, and enabling
+linger. Changes to offline join roles or bundle generation update this section and the role README.
 
 ---
 
@@ -417,4 +425,4 @@ installer should own it.
 
 ---
 
-**Plan revision:** 2026-08-13 — Merged `devel` INSTALLER_PLAN expansion; added platform CA pre-seed requirement (item 7).
+**Plan revision:** 2026-12-22 — Documented rootless Podman invariant for offline bundle runtime.

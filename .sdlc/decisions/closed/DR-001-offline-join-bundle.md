@@ -136,6 +136,9 @@ Must implement with these constraints:
 2. **Same approach as online** — reuse existing roles, same registration mechanics
 3. **Self-contained** — bundle includes everything needed for offline execution
 4. **Fully documented** — clear docs for offline prerequisites and workflow
+5. **Rootless runtime parity** — offline installation preserves online rootless Podman,
+   user-systemd, storage, and execution-environment semantics. Root is limited to host
+   preparation and one-time user-linger configuration.
 
 The bundle generation is just another playbook that:
 - Runs `generate_bundle.yml` with SSH to controller only (fetch CA, pre-register instance)

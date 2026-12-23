@@ -57,7 +57,7 @@
 
     - name: Register peers
       ansible.builtin.command:
-        argv: "{{ ['podman', 'exec', aap_add_node_controller_container, 'awx-manage', 'register_peers', aap_add_node_target_hostname, '--exact'] + (aap_add_node_receptor_peers | list) }}"
+        argv: "{{ ['podman', 'exec', aap_add_node_controller_container, 'awx-manage', 'register_peers', aap_add_node_target_hostname, '--exact'] + (_parsed_peers | list) }}"
       delegate_to: "{{ _awx_manage_host }}"
       connection: "{{ _delegate_connection }}"
       become: false
@@ -104,5 +104,5 @@
       instance_uuid: "{{ _bundle_instance_uuid }}"
       target_hostname: "{{ aap_add_node_target_hostname }}"
       target_type: "{{ aap_add_node_target_type | default('execution') }}"
-      receptor_peers: "{{ aap_add_node_receptor_peers }}"
+      receptor_peers: "{{ _parsed_peers }}"
       receptor_port: "{{ aap_add_node_receptor_port }}"

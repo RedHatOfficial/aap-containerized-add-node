@@ -2,6 +2,14 @@
 
 `aap-containerized-add-node` is a day-2 Ansible collection for adding execution nodes or hop nodes to an existing containerized AAP 2.6+ deployment without rerunning the full installer.
 
+## Runtime security invariant
+
+Every scenario uses rootless Podman and user systemd services. Online and offline paths
+must keep the same Receptor, `ansible-runner`, execution-environment, storage, and user
+ownership semantics. Offline mode changes bundle transport only; it must not introduce a
+rootful Receptor service. Root is limited to host preparation, firewall changes, and
+one-time user-linger configuration.
+
 ## End-to-end flow
 
 ```text
@@ -81,7 +89,8 @@ heartbeat appears
 - Extracted matching containerized setup directory
 - Inventory containing controller and new host under `[execution_nodes]`
 - SSH access from control host
-- Sudo/become access on controller and new host
+- Sudo/become access for controller and host preparation only; runtime and offline
+  install use the non-root AAP install user
 - RHEL 9 or RHEL 10 execution host
 - DNS resolution
 - TCP `27199` from execution host to controller or hop

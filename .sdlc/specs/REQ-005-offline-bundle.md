@@ -47,6 +47,10 @@ Per DR-001 decision:
 3. **Self-contained** — bundle includes everything needed
 4. **Fully documented** — clear offline prerequisites
 
+5. **Rootless runtime parity** — offline target installation uses the same rootless
+   Podman and user-systemd execution contract as online installation. Offline transport
+   does not justify a rootful Receptor service.
+
 ## Implementation
 
 | Artifact | Description |

@@ -14,6 +14,23 @@
 4. Discover / register / verify via **`awx-manage`** on `automationcontroller` (SSH + `podman exec`; no gateway token).
 5. Reuse the **installer inventory** as topology source of truth; only act on net-new / incomplete hosts.
 
+## Runtime security invariant
+
+All execution and hop node scenarios use rootless Podman and user systemd services.
+Online and offline paths share the same Receptor, `ansible-runner`, execution-environment,
+rootless named-volume, Podman API socket, storage, and user-ownership contract. Offline mode
+changes bundle transport and controller-side preparation only. It does not select a rootful
+container runtime or a system-wide Receptor service. Root is limited to host preparation,
+firewall changes, and one-time user-linger configuration; the offline install playbook
+rejects root execution.
+
+Execution-node job data has one additional path requirement: the target user's
+`ansible_user_dir/aap/controller/data/job_execution` directory is bind-mounted into the
+Receptor container at the same absolute path. Receptor writes runner data there, while the
+rootless Podman API socket uses that host path for execution-environment bind mounts. A named
+container volume alone is insufficient because host Podman cannot resolve files stored only
+inside that volume.
+
 ## Non-goals
 
 - OpenShift / operator clusters
@@ -131,6 +148,14 @@ Inbound dial (controllers peer to the new node) requires controller receptor edi
 | Receptor container | `install_receptor_node` → `ansible.containerized_installer.receptor` |
 
 See [COLLECTION_MAP.md](COLLECTION_MAP.md) for mermaid diagrams of the playbook flow.
+
+## Job validation boundary
+
+Mesh heartbeat and instance capacity do not prove every customer job can execute.
+After installation, customer validates a representative job template manually using the
+customer's execution environment, credentials, inventory, project, and instance group.
+The collection does not automate this step because customer deployments may remove the
+Demo Template or use different job content.
 
 ## Known gaps
 

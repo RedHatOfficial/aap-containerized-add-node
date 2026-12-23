@@ -12,13 +12,11 @@
   ansible.builtin.set_fact:
     _receptor_image: >-
       {{
-        aap_add_node_receptor_image
-        | default(
-          'registry.redhat.io/' ~
-          hostvars['aap_add_node_control'].aap_add_node_default_registry_ns_aap ~
-          '/' ~
-          hostvars['aap_add_node_control'].aap_add_node_default_receptor_image
-        )
+        aap_add_node_receptor_image | default('', true)
+        or 'registry.redhat.io/' ~
+        (aap_add_node_default_registry_ns_aap | default('ansible-automation-platform-26', true)) ~
+        '/' ~
+        (aap_add_node_default_receptor_image | default('receptor-rhel9:latest', true))
       }}
 
 - name: Show receptor image to bundle
@@ -69,7 +67,6 @@
       receptor_image: {{ _receptor_image | default('NOT_INCLUDED') }}
 
       # To load images on target node:
-      # gunzip images/receptor.tar.gz
-      # podman load -i images/receptor.tar
+      # podman load -i images/receptor.tar.gz
     dest: "{{ _bundle_work_dir }}/images/README.txt"
     mode: '0644'

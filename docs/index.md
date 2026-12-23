@@ -32,20 +32,24 @@ Two installation methods:
     ansible-playbook playbooks/generate_bundle.yml \
       -i inventory.yml \
       -e aap_setup_dir=/path/to/setup \
-      -e aap_add_node_target_hostname=exec1.example.com \
-      -e aap_add_node_receptor_peers='["controller.example.com"]'
+      -e _target_hostname=exec1.example.com \
+      -e _receptor_peers='["controller.example.com"]'
 
     # Transfer bundle to target, then on target:
     tar -xzf offline-bundle-exec1.example.com-*.tar.gz
     cd offline-bundle-exec1.example.com-*
-    sudo ansible-playbook -c local install.yml
+    ansible-playbook -c local install.yml
     ```
+
+    Run `install.yml` as the non-root AAP install user. Use `sudo` only for
+    one-time host preparation such as `loginctl enable-linger`.
 
 ## Documentation
 
 | Section | Content |
 |:--------|:--------|
 | [Installation](INSTALL.md) | Prerequisites and step-by-step guide |
+| [Overview](ADD_NODE_OVERVIEW.md) | Runtime model, phases, and security invariant |
 | [Pick Your Topology](QUICKSTART.md) | Online vs Offline decision tree |
 | [Offline Installation](OFFLINE.md) | Air-gapped bundle workflow |
 | [FAQ](FAQ.md) | Common questions |
@@ -71,7 +75,7 @@ Two installation methods:
 | Single EN (online) | PASS |
 | Single HN (online) | PASS |
 | HN + EN chain (online) | PASS |
-| Single EN (offline bundle) | PASS |
+| Single EN (offline bundle generation + install check-mode) | PASS |
 | Single HN (offline bundle) | PASS |
 | HN + EN chain (offline) | PASS |
 | TLS self-signed (default) | PASS |
