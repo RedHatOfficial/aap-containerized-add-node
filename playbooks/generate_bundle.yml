@@ -180,6 +180,21 @@
           {{ _receptor_peers if (_receptor_peers | type_debug) == 'list'
              else _receptor_peers | from_json }}
 
+    # Normally set by the preflight controller checks; read it here too so the bundle
+    # records it when preflight is disabled.
+    - name: Read the controller job execution path for the bundle
+      when:
+        - _target_type | default('execution') == 'execution'
+        - aap_add_node_controller_job_execution_dir is not defined
+      block:
+        - name: Ensure controller task container is running
+          ansible.builtin.include_role:
+            name: assert_controller_container
+
+        - name: Read AWX_ISOLATION_BASE_PATH from the controller
+          ansible.builtin.include_role:
+            name: controller_job_path
+
     - name: Set bundle paths
       ansible.builtin.set_fact:
         _bundle_name: "offline-bundle-{{ _target_hostname }}-{{ ansible_date_time.date }}"

@@ -9,6 +9,7 @@
 | [ADR-003](ADR-003-outbound-first-topology.md) | Outbound-First Topology | Accepted | 2026-08-10 |
 | [ADR-004](ADR-004-installer-role-reuse.md) | Installer Role Reuse | Accepted | 2026-08-10 |
 | [ADR-005](ADR-005-preflight-opt-out.md) | Preflight as Opt-Out | Accepted | 2026-08-10 |
+| [ADR-006](ADR-006-job-execution-path-match.md) | Node Install User Must Match the Controller's Job Execution Path | Accepted | 2026-12-23 |
 
 ## Creating a New ADR
 

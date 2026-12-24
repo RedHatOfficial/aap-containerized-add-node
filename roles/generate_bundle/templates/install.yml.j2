@@ -44,6 +44,20 @@
           Run this playbook as the non-root AAP install user. Do not use sudo
           for the install playbook.
 
+{% raw %}
+    - name: Require the job execution path to match the controller
+      ansible.builtin.assert:
+        that:
+          - controller_job_execution_dir is not defined or
+            receptor_job_execution_dir == controller_job_execution_dir
+        fail_msg: >-
+          The controller sends the job execution path '{{ controller_job_execution_dir | default('') }}'
+          with every job, but this install user ({{ ansible_user_id }}, home {{ ansible_user_dir }})
+          would use '{{ receptor_job_execution_dir }}'. Jobs on this node would fail with
+          PermissionError. Run this playbook as a user whose home gives the controller's path
+          (typically the same username as the controller's install user).
+{% endraw %}
+
     - name: Verify user lingering is enabled
       ansible.builtin.command:
         argv:

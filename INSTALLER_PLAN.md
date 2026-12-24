@@ -379,7 +379,7 @@ topology matches `receptor_peers`; post-join full `install` still succeeds (inve
 | OI-003 | Control-host mint vs on-node TLS | Decide if growth can drop `mint_certs.yml` |
 | OI-004 | `generate_bundle` / mesh job test | Explicitly out of additive playbook; separate workflows |
 | OI-005 | Installer lab validation | No installer-matrix results logged yet — run after upstream lands |
-| OI-006 | Non-root user matrix (#113) | Online/offline with `aap` vs another user untested; offline derives paths from `ansible_user_dir` and has failed jobs when node user differs from controller user. See S-090 |
+| OI-006 | Non-root user matrix (#113) | **Resolved by ADR-006.** S-090 (2026-12-23): `aap` passes online and offline; another user fails both with `PermissionError: /home/aap` because the controller's global `AWX_ISOLATION_BASE_PATH` is sent with every job. Collection now asserts the node path matches (preflight online; bundle `install.yml` offline). Upstream installer parity: same user/path rule applies. Arbitrary users (host prep creating the controller path) deferred |
 
 ---
 
@@ -426,4 +426,4 @@ installer should own it.
 
 ---
 
-**Plan revision:** 2026-12-23 — Added OI-006 and scenario S-090 for the non-root user matrix (#113).
+**Plan revision:** 2026-12-23 — OI-006 resolved by ADR-006: S-090 matrix run; node install user must match the controller's job execution path, enforced by preflight and the offline bundle `install.yml` (new role `controller_job_path`).

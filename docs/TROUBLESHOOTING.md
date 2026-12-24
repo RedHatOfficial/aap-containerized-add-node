@@ -92,7 +92,7 @@ There is **no** automated rollback playbook yet. Treat `deprovision_instance` as
 | `hostvars['a']` / `hostvars['[']` during full installer receptor config | Same: peers still a string; confirm with `ansible-inventory -i … --host HOST` that `receptor_peers` is a JSON array |
 | `ansible.containerized_installer` not found | Export `ANSIBLE_COLLECTIONS_PATH=$aap_setup_dir/collections:…` |
 | Mesh CA fetch fails | Paths under `~/aap/tls/` missing; wrong user home; not containerized controller |
-| Job fails `PermissionError: /home/aap` on an offline-installed node | Node install user differs from the controller's install user (job paths use the controller user's home). Reinstall as the controller's user until #113 is resolved |
+| Job fails `PermissionError: /home/aap` (online or offline install) | The node install user's home differs from the controller's install user's. The controller sends its own `AWX_ISOLATION_BASE_PATH` with every job and the node cannot create it. Preflight (online) and the bundle `install.yml` (offline) now stop with the expected and actual paths; reinstall as the controller's install user ([ADR-006](../.sdlc/adrs/ADR-006-job-execution-path-match.md)) |
 | Verify finds hostname but no heartbeat | Receptor not dialing peer / firewall / TLS; fix mesh then re-run (no deprovision needed) |
 
 ---

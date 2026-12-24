@@ -1,0 +1,44 @@
+---
+# Read the controller's global job isolation base path (AWX_ISOLATION_BASE_PATH).
+#
+# The controller sends this exact absolute path with every job, and ansible-runner
+# on the execution node creates it. A node can only run jobs if
+# <node user home>/aap/controller/data/job_execution resolves to the same path
+# (issue #113, scenario S-090). Callers compare the published fact with the node.
+#
+# Requires the controller task container to be running (callers run
+# assert_controller_container first).
+
+- name: Read AWX_ISOLATION_BASE_PATH from the controller
+  vars:
+    _awx_manage_host: "{{ aap_add_node_controller_target | default(groups['automationcontroller'][0], true) }}"
+    _delegate_connection: "{{ hostvars[_awx_manage_host].ansible_connection | default('ssh') }}"
+  ansible.builtin.command:
+    argv:
+      - podman
+      - exec
+      - "{{ aap_add_node_controller_container }}"
+      - awx-manage
+      - print_settings
+      - AWX_ISOLATION_BASE_PATH
+  delegate_to: "{{ _awx_manage_host }}"
+  connection: "{{ _delegate_connection }}"
+  become: false
+  register: _aap_add_node_isolation_path
+  changed_when: false
+
+- name: Publish the controller job execution path
+  ansible.builtin.set_fact:
+    aap_add_node_controller_job_execution_dir: >-
+      {{ (_aap_add_node_isolation_path.stdout
+          | regex_findall("AWX_ISOLATION_BASE_PATH\s*=\s*'([^']+)'")
+          | first | default(''))
+         | regex_replace('/+$', '') }}
+
+- name: Assert the controller job execution path was found
+  ansible.builtin.assert:
+    that:
+      - aap_add_node_controller_job_execution_dir | length > 0
+    fail_msg: >-
+      Could not read AWX_ISOLATION_BASE_PATH from the controller
+      (awx-manage print_settings output: {{ _aap_add_node_isolation_path.stdout | default('') | trim }}).

@@ -11,10 +11,9 @@ Before running the install playbook:
 1. **RHEL subscription** - System must be registered and subscribed
 2. **Dedicated non-root install user** - Create or select the user before installation.
    Use this same user for rootless Podman, user lingering, bundle extraction, and install.
-   Until validated ([#113](https://github.com/RedHatOfficial/aap-containerized-add-node/issues/113)),
-   use the **same username as the controller's install user** (for example `aap`): the controller
-   sends job paths under its own home, and a different user has failed jobs with
-   `PermissionError: /home/aap`.
+   Use a user whose home gives the **controller's job execution path**{% if aap_add_node_controller_job_execution_dir | default('') | length > 0 %} (`{{ aap_add_node_controller_job_execution_dir }}`){% endif %} (normally the same user as the controller's install user): the controller sends that path with
+   every job, and a node with a different path fails jobs with `PermissionError` under the
+   controller user's home. `install.yml` checks this and stops before making changes.
 3. **Rootless Podman** - Container runtime installed for that user
 4. **`podman-remote`** - Remote Podman client installed for that user
 5. **Rootless Podman API socket** - The install playbook enables `podman.socket`

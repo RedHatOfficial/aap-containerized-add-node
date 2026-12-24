@@ -6,6 +6,12 @@
   ansible.builtin.include_role:
     name: assert_controller_container
 
+# Job execution path the controller sends with every job (#113). Compared with
+# each execution node in execution_node_checks.yml.
+- name: Read the controller job execution path
+  ansible.builtin.include_role:
+    name: controller_job_path
+
 # Check AIO local-only status (disruption warning).
 # Preflight runs with gather_facts: false on localhost; pull user facts on the
 # controller so ansible_user_dir is defined for the delegated slurp.

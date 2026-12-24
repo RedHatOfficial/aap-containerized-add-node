@@ -39,6 +39,7 @@ Ansible collection for adding execution nodes and hop nodes to existing containe
 | [ADR-003](.sdlc/adrs/ADR-003-outbound-first-topology.md) | Outbound dial (EN → Controller) default |
 | [ADR-004](.sdlc/adrs/ADR-004-installer-role-reuse.md) | Reuse installer roles via `aap_setup_dir` |
 | [ADR-005](.sdlc/adrs/ADR-005-preflight-opt-out.md) | Preflight enabled by default |
+| [ADR-006](.sdlc/adrs/ADR-006-job-execution-path-match.md) | Node job execution path must match the controller's (normally the same install user) |
 
 Full list: `.sdlc/adrs/README.md`
 

@@ -42,7 +42,7 @@ Lab procedures (`S-*`). The **authoritative status and results log** live in [TE
 | [S-062](S-062-offline-bundle-with-images.md) | Offline Bundle + Images | AIO + EN airgap | P2 | :white_check_mark: Tested | Yes |
 | [S-063](S-063-offline-bundle-hn-en-chain.md) | Offline Bundle - HN+EN Chain | AIO + HN + EN offline | P1 | :white_check_mark: Tested (S-064) | Yes |
 | [S-064](S-064-offline-hybrid-cloud.md) | Offline Hybrid Cloud | Cloud + on-prem offline | P2 | :white_check_mark: Tested | Yes |
-| [S-090](S-090-nonroot-user-matrix.md) | Non-root user matrix (online/offline) | AIO + EN | P1 | :hourglass: Not run (#113) | Yes |
+| [S-090](S-090-nonroot-user-matrix.md) | Non-root user matrix (online/offline) | AIO + EN | P1 | :x: Matrix run: other user fails (ADR-006) | Yes |
 | — | Cluster topologies | Multi-controller | P2 | :white_check_mark: Tested (2.7 RHEL 10) | EN-VIA-HN — see T-27-CLU-* |
 
 ## Creating or extending a scenario
