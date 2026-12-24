@@ -21,6 +21,12 @@ receptor_tls_key: receptor/tls/receptor.key
 receptor_ca_cert: receptor/tls/ca/mesh-CA.crt
 {% if _target_type | default('execution') == 'execution' %}
 receptor_work_public_key: receptor/work_public_key.pem
+{% if aap_add_node_controller_job_execution_dir | default('') | length > 0 %}
+
+# Job execution path the controller sends with every job (AWX_ISOLATION_BASE_PATH).
+# install.yml requires the install user's home to produce this exact path.
+controller_job_execution_dir: '{{ aap_add_node_controller_job_execution_dir | replace("'", "''") }}'
+{% endif %}
 {% endif %}
 
 # Rootless user systemd service

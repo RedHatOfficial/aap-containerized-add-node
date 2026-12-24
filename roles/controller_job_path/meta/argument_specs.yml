@@ -1,0 +1,13 @@
+---
+argument_specs:
+  main:
+    short_description: Read the controller's job execution base path (AWX_ISOLATION_BASE_PATH).
+    options:
+      aap_add_node_controller_container:
+        description: Podman name of the controller task container.
+        type: str
+        default: automation-controller-task
+      aap_add_node_controller_target:
+        description: Override controller host for awx-manage (default automationcontroller[0]).
+        type: str
+        default: ''

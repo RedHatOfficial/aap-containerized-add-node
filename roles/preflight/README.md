@@ -1,7 +1,8 @@
 # preflight
 
-Run installer, controller, inventory, connectivity, and machine-id checks before
-adding execution or hop nodes. Enabled by default; opt out with
+Run installer, controller, inventory, connectivity, machine-id, and job-execution-path checks before
+adding execution or hop nodes. Each execution node's install user home must give the same
+`.../aap/controller/data/job_execution` path the controller sends with every job (`controller_job_path` role, ADR-006). Installer overrides of `controller_data_dir` / `aap_volumes_dir` in the inventory are honored. Enabled by default; opt out with
 `aap_add_node_preflight_enabled=false`.
 
 ## Requirements

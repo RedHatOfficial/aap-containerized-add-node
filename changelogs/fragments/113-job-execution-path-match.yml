@@ -1,0 +1,4 @@
+---
+minor_changes:
+  - Add the ``controller_job_path`` role, which reads the controller's job execution path (``AWX_ISOLATION_BASE_PATH``).
+  - Preflight (online) and the offline bundle ``install.yml`` now stop early, with the expected and actual paths, when an execution node's install user home does not give the controller's job execution path. Previously such nodes installed successfully and then failed every job with ``PermissionError``. See ADR-006 and issue 113.

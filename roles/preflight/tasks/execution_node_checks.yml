@@ -128,3 +128,41 @@
   delegate_to: localhost
   connection: local
   delegate_facts: true
+
+# P11: Job execution path must match the controller's (#113).
+# The controller sends one global AWX_ISOLATION_BASE_PATH with every job and
+# ansible-runner on the node creates it. The installer receptor role builds the node
+# path as <controller_data_dir>/job_execution, where controller_data_dir defaults to
+# <aap_volumes_dir>/controller/data and aap_volumes_dir to <install user home>/aap.
+# Inventory overrides of either variable are honored. Hop nodes do not run jobs.
+- name: "Check job execution path on {{ _target_host }}"
+  when: (hostvars[_target_host].receptor_type | default('execution')) == 'execution'
+  block:
+    # Same pattern as controller_checks.yml: preflight runs with gather_facts: false,
+    # so pull the user facts (ansible_user_dir) that installer variables may reference.
+    - name: "Gather install user facts on {{ _target_host }}"
+      ansible.builtin.setup:
+        gather_subset:
+          - user
+      delegate_to: "{{ _target_host }}"
+      connection: "{{ hostvars[_target_host].ansible_connection | default('ssh') }}"
+      become: false
+      delegate_facts: true
+
+    - name: "Assert job execution path on {{ _target_host }} matches the controller"
+      vars:
+        _en_user_dir: "{{ hostvars[_target_host].ansible_user_dir | regex_replace('/+$', '') }}"
+        _en_data_dir: >-
+          {{ hostvars[_target_host].controller_data_dir
+             | default((hostvars[_target_host].aap_volumes_dir | default(_en_user_dir ~ '/aap')) ~ '/controller/data') }}
+        _en_job_dir: "{{ _en_data_dir | regex_replace('/+$', '') ~ '/job_execution' }}"
+      ansible.builtin.assert:
+        that:
+          - _en_job_dir == aap_add_node_controller_job_execution_dir
+        fail_msg: >-
+          Node '{{ _target_host }}' would use the job execution path '{{ _en_job_dir }}'
+          (install user home {{ _en_user_dir }}), but the controller sends
+          '{{ aap_add_node_controller_job_execution_dir }}' with every job. Jobs on this node
+          would fail with PermissionError. Use an install user whose installer data directory
+          gives the controller's path (normally the same install user as the controller).
+          See docs/TROUBLESHOOTING.md and issue #113.
