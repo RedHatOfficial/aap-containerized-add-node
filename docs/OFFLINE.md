@@ -77,8 +77,8 @@ Skip preflight: `-e aap_add_node_preflight_enabled=false`
 - `ansible-core` installed (to run the install playbook)
 - Non-root AAP install user available on target, whose home gives the **same job execution
   path as the controller** (normally the same username as the controller's install user). The
-  controller sends one job path under its own home with every job, so a different path fails every job (see [ADR-006](../.sdlc/adrs/ADR-006-job-execution-path-match.md)
-  and [S-090](../.sdlc/testing/scenarios/S-090-nonroot-user-matrix.md))
+  controller sends one job path under its own home with every job, so a different path fails every job (see [ADR-006](https://github.com/RedHatOfficial/aap-containerized-add-node/blob/devel/.sdlc/adrs/ADR-006-job-execution-path-match.md)
+  and [S-090](https://github.com/RedHatOfficial/aap-containerized-add-node/blob/devel/.sdlc/testing/scenarios/S-090-nonroot-user-matrix.md))
 - User lingering enabled: `sudo loginctl enable-linger <install-user>`
 - TCP `27199` allowed by host firewall before install
 - Receptor container image available:
